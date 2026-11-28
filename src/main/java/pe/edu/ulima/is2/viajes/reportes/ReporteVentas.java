@@ -12,8 +12,8 @@ import java.util.TreeMap;
 /**
  * Reporte mensual de ventas de la agencia.
  */
-
 public class ReporteVentas {
+
     private static final double TRAMO_COMISION_ALTO = 50000;
     private static final double TRAMO_COMISION_MEDIO = 20000;
     private static final double TASA_COMISION_ALTA = 0.05;
@@ -29,8 +29,7 @@ public class ReporteVentas {
         int cn = 0;
         int pn = 0;
         for (Reserva x : lista) {
-            if (x.getEstado() == EstadoReserva.CONFIRMADA && x.getFechaReserva().getMonthValue() == mes
-                    && x.getFechaReserva().getYear() == anio) {
+            if (esVentaDelMes(x, mes, anio)) {
                 if (x.getPaquete().getTipoDestino() == TipoDestino.NACIONAL) {
                     tn = tn + x.getMontoTotal().doubleValue();
                     cn++;
@@ -46,8 +45,7 @@ public class ReporteVentas {
         int ci = 0;
         int pi = 0;
         for (Reserva x : lista) {
-            if (x.getEstado() == EstadoReserva.CONFIRMADA && x.getFechaReserva().getMonthValue() == mes
-                    && x.getFechaReserva().getYear() == anio) {
+            if (esVentaDelMes(x, mes, anio)) {
                 if (x.getPaquete().getTipoDestino() == TipoDestino.INTERNACIONAL) {
                     ti = ti + x.getMontoTotal().doubleValue();
                     ci++;
@@ -74,8 +72,7 @@ public class ReporteVentas {
         // destino mas vendido (por pasajeros)
         Map<String, Integer> m = new TreeMap<>();
         for (Reserva x : lista) {
-            if (x.getEstado() == EstadoReserva.CONFIRMADA && x.getFechaReserva().getMonthValue() == mes
-                    && x.getFechaReserva().getYear() == anio) {
+            if (esVentaDelMes(x, mes, anio)) {
                 String d = x.getPaquete().getDestino();
                 if (m.containsKey(d)) {
                     m.put(d, m.get(d) + x.getPasajeros());
@@ -94,5 +91,11 @@ public class ReporteVentas {
         }
         rep += "Destino mas vendido: " + top + (max > 0 ? " (" + max + " pasajeros)" : "") + "\n";
         return rep;
+    }
+
+    private boolean esVentaDelMes(Reserva reserva, int mes, int anio) {
+        return reserva.getEstado() == EstadoReserva.CONFIRMADA
+                && reserva.getFechaReserva().getMonthValue() == mes
+                && reserva.getFechaReserva().getYear() == anio;
     }
 }
