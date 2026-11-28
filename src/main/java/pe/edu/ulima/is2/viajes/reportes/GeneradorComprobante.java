@@ -34,8 +34,7 @@ public class GeneradorComprobante {
             texto += "========================================\n";
             texto += "BOLETA DE VENTA ELECTRONICA B001-" + String.format("%06d", correlativoBoleta) + "\n";
             correlativoBoleta++;
-            texto += "Fecha de emision: " + (fecha.getDayOfMonth() < 10 ? "0" : "") + fecha.getDayOfMonth() + "/"
-                    + (fecha.getMonthValue() < 10 ? "0" : "") + fecha.getMonthValue() + "/" + fecha.getYear() + "\n";
+            texto += "Fecha de emision: " + formatearFecha(fecha) + "\n";
             texto += "Cliente: " + reserva.getCliente().getNombres() + "\n";
 
             if (total > MONTO_MINIMO_PARA_DOCUMENTO) {
@@ -43,15 +42,11 @@ public class GeneradorComprobante {
                         + reserva.getCliente().getNumeroDocumento() + "\n";
             }
             texto += "----------------------------------------\n";
-            if (detalle) {
+            if (detalle) { 
                 // detalle del paquete
                 texto += "Paquete: " + reserva.getPaquete().getCodigo() + " - " + reserva.getPaquete().getDestino() + "\n";
-                texto += "Salida: " + (reserva.getPaquete().getFechaSalida().getDayOfMonth() < 10 ? "0" : "")
-                        + reserva.getPaquete().getFechaSalida().getDayOfMonth() + "/"
-                        + (reserva.getPaquete().getFechaSalida().getMonthValue() < 10 ? "0" : "")
-                        + reserva.getPaquete().getFechaSalida().getMonthValue() + "/"
-                        + reserva.getPaquete().getFechaSalida().getYear() + " (" + reserva.getPaquete().getDuracionDias()
-                        + " dias)\n";
+                texto += "Salida: " + formatearFecha(reserva.getPaquete().getFechaSalida()) + " ("
+                        + reserva.getPaquete().getDuracionDias() + " dias)\n";
                 texto += "Pasajeros: " + reserva.getPasajeros() + " x S/ "
                         + String.format(Locale.US, "%.2f", reserva.getPaquete().getPrecioPorPersona().doubleValue()) + "\n";
                 if (reserva.isSeguroCancelacion()) {
@@ -75,8 +70,7 @@ public class GeneradorComprobante {
             texto += "========================================\n";
             texto += "FACTURA ELECTRONICA F001-" + String.format("%06d", correlativoFactura) + "\n";
             correlativoFactura++;
-            texto += "Fecha de emision: " + (fecha.getDayOfMonth() < 10 ? "0" : "") + fecha.getDayOfMonth() + "/"
-                    + (fecha.getMonthValue() < 10 ? "0" : "") + fecha.getMonthValue() + "/" + fecha.getYear() + "\n";
+            texto += "Fecha de emision: " + formatearFecha(fecha) + "\n";
             texto += "Senor(es): " + razonSocial.trim() + "\n";
             texto += "RUC: " + ruc + "\n";
             if (direccion != null && !direccion.trim().isEmpty()) {
@@ -86,12 +80,8 @@ public class GeneradorComprobante {
             if (detalle) {
                 // detalle del paquete
                 texto += "Paquete: " + reserva.getPaquete().getCodigo() + " - " + reserva.getPaquete().getDestino() + "\n";
-                texto += "Salida: " + (reserva.getPaquete().getFechaSalida().getDayOfMonth() < 10 ? "0" : "")
-                        + reserva.getPaquete().getFechaSalida().getDayOfMonth() + "/"
-                        + (reserva.getPaquete().getFechaSalida().getMonthValue() < 10 ? "0" : "")
-                        + reserva.getPaquete().getFechaSalida().getMonthValue() + "/"
-                        + reserva.getPaquete().getFechaSalida().getYear() + " (" + reserva.getPaquete().getDuracionDias()
-                        + " dias)\n";
+                texto += "Salida: " + formatearFecha(reserva.getPaquete().getFechaSalida()) + " ("
+                        + reserva.getPaquete().getDuracionDias() + " dias)\n";
                 texto += "Pasajeros: " + reserva.getPasajeros() + " x S/ "
                         + String.format(Locale.US, "%.2f", reserva.getPaquete().getPrecioPorPersona().doubleValue()) + "\n";
                 if (reserva.isSeguroCancelacion()) {
@@ -123,5 +113,10 @@ public class GeneradorComprobante {
             texto += "Gracias por su preferencia\n";
         }
         return texto;
+    }
+
+    private static String formatearFecha(LocalDate fecha) {
+        return (fecha.getDayOfMonth() < 10 ? "0" : "") + fecha.getDayOfMonth() + "/"
+                + (fecha.getMonthValue() < 10 ? "0" : "") + fecha.getMonthValue() + "/" + fecha.getYear();
     }
 }
