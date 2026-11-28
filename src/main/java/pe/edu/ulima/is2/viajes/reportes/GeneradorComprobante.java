@@ -13,7 +13,9 @@ import java.util.Locale;
  */
 public class GeneradorComprobante {
 
-    private int correlativoBoleta = 1;  
+    public static final int MONTO_MINIMO_PARA_DOCUMENTO = 700;
+    public static final double FACTOR_IGV = 1.18;
+    private int correlativoBoleta = 1;
     private int correlativoFactura = 1;
 
     public String generar(Reserva reserva, String tipo, String ruc, String razonSocial, String direccion,
@@ -35,8 +37,8 @@ public class GeneradorComprobante {
             texto += "Fecha de emision: " + (fecha.getDayOfMonth() < 10 ? "0" : "") + fecha.getDayOfMonth() + "/"
                     + (fecha.getMonthValue() < 10 ? "0" : "") + fecha.getMonthValue() + "/" + fecha.getYear() + "\n";
             texto += "Cliente: " + reserva.getCliente().getNombres() + "\n";
-            // si el monto supera 700 se debe mostrar el documento del cliente
-            if (total > 700) {
+
+            if (total > MONTO_MINIMO_PARA_DOCUMENTO) {
                 texto += "Documento: " + reserva.getCliente().getTipoDocumento() + " "
                         + reserva.getCliente().getNumeroDocumento() + "\n";
             }
@@ -102,7 +104,7 @@ public class GeneradorComprobante {
                 texto += "OP. EXONERADA: S/ " + String.format(Locale.US, "%.2f", total) + "\n";
                 texto += "IGV (18%): S/ " + String.format(Locale.US, "%.2f", 0.0) + "\n";
             } else {
-                double baseImponible = total / 1.18;
+                double baseImponible = total / FACTOR_IGV;
                 double igv = total - baseImponible;
                 texto += "OP. GRAVADA: S/ " + String.format(Locale.US, "%.2f", baseImponible) + "\n";
                 texto += "IGV (18%): S/ " + String.format(Locale.US, "%.2f", igv) + "\n";
